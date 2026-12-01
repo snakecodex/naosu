@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Środowiska wirtualne
+.venv/
+venv/
+env/
+
+# Narzędzia
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Ustawienia lokalne i sekrety (nigdy w repozytorium)
+.env
+.env.*
+!.env.example
+
+# Lokalne bazy danych
+*.db
+*.sqlite
+*.sqlite3
+
+# System i edytory
+.DS_Store
+.idea/
+.vscode/

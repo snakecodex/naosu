@@ -1,0 +1,18 @@
+[project]
+name = "naosu"
+version = "0.1.0"
+description = "System zgłaszania usterek dla fikcyjnego hotelu (projekt studencki)."
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: kolejność importów,
+# B: typowe błędy (bugbear), UP: nowoczesna składnia Pythona
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
