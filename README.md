@@ -70,3 +70,7 @@ ruff check . && ruff format --check . && pytest
 git push -u origin sf-XX-krotki-opis
 # na GitHubie: Pull Request do main
 ```
+
+## Licencja
+
+Projekt jest udostępniony na licencji MIT. Pełny tekst jest w pliku [LICENSE](LICENSE).
