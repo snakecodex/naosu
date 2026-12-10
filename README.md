@@ -46,7 +46,7 @@ Interaktywna dokumentacja API: http://127.0.0.1:8000/docs
 
 Serwer działa w jednym procesie (bez opcji `--workers`). Dane są w pamięci: znikają po restarcie serwera i po automatycznym przeładowaniu (`--reload`) przy zmianie kodu, a numeracja zgłoszeń zaczyna się wtedy znowu od 1.
 
-Frontend woła API tylko przez `frontend/api.js`. Dopóki `USE_MOCK` ma wartość `true`, działa atrapa z przykładami z `docs/api.md`, bez adresów API.
+Frontend woła API tylko przez `frontend/api.js`. Przy `USE_MOCK = true` działa atrapa z przykładami z `docs/api.md`, bez serwera; domyślnie jest `false`.
 
 Kontrola kodu lokalnie (to samo sprawdza kontrola przy Pull Requeście):
 

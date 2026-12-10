@@ -1,15 +1,24 @@
 """Ticket endpoints of API version 1 (contract: docs/api.md)."""
 
 from collections.abc import Callable
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Body, HTTPException
 
 from app import mock_llm
-from app.schemas import Status, Ticket, TicketCreate
-from app.store import TicketNotFoundError, store
+from app.schemas import (
+    ApproveDecision,
+    Classification,
+    CorrectDecision,
+    Status,
+    Ticket,
+    TicketCreate,
+)
+from app.store import TicketNotFoundError, store, utc_now
 
 NOT_FOUND = "Nie ma takiego zgłoszenia."
 ALREADY_DECIDED = "Decyzja w tym zgłoszeniu już zapadła."
+NO_SUGGESTION = "Najpierw poproś AI o propozycję."
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
@@ -63,6 +72,37 @@ def request_suggestion(ticket_id: int) -> Ticket:
             # while the store lock is held.
             ticket.suggestion = mock_llm.suggest(ticket.title, ticket.description)
             ticket.status = Status.SUGGESTED
+        return ticket
+
+    return change_ticket(ticket_id, change)
+
+
+@router.post("/{ticket_id}/decision")
+def decide(
+    ticket_id: int,
+    decision: Annotated[
+        ApproveDecision | CorrectDecision, Body(discriminator="decision")
+    ],
+) -> Ticket:
+    """5. Human decision on a suggested ticket: approve or correct; then classified."""
+
+    def change(ticket: Ticket) -> Ticket:
+        if ticket.status == Status.NEW:
+            raise conflict(NO_SUGGESTION)
+        if ticket.status == Status.CLASSIFIED:
+            raise conflict(ALREADY_DECIDED)
+        values = ticket.suggestion.model_dump()
+        if isinstance(decision, CorrectDecision):
+            values.update(
+                category=decision.category,
+                priority=decision.priority,
+                suggested_action=decision.suggested_action,
+                instruction_id=decision.instruction_id,
+            )
+        ticket.classification = Classification(
+            **values, decision=decision.decision, decided_at=utc_now()
+        )
+        ticket.status = Status.CLASSIFIED
         return ticket
 
     return change_ticket(ticket_id, change)
