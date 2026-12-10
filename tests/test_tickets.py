@@ -89,3 +89,37 @@ def test_get_missing_ticket_returns_404_with_text(client):
 
 def test_get_ticket_with_non_integer_id_returns_422(client):
     assert client.get("/tickets/abc").status_code == 422
+
+
+def test_suggest_turns_new_ticket_into_suggested(client, ticket_body):
+    client.post("/tickets", json=ticket_body)
+
+    response = client.post("/tickets/1/suggest")
+
+    assert response.status_code == 200
+    ticket = response.json()
+    assert ticket["status"] == "suggested"
+    assert ticket["suggestion"] == {
+        "category": "plumbing",
+        "priority": "medium",
+        "suggested_action": None,
+        "instruction_id": None,
+    }
+    assert ticket["classification"] is None
+
+
+def test_suggest_again_keeps_the_same_suggestion(client, ticket_body):
+    client.post("/tickets", json=ticket_body)
+    first = client.post("/tickets/1/suggest").json()
+
+    second = client.post("/tickets/1/suggest")
+
+    assert second.status_code == 200
+    assert second.json() == first
+
+
+def test_suggest_missing_ticket_returns_404(client):
+    response = client.post("/tickets/7/suggest")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Nie ma takiego zgłoszenia."}
