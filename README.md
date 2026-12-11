@@ -40,7 +40,13 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
+Aplikacja (frontend i API pod jednym adresem): http://127.0.0.1:8000/
+
 Interaktywna dokumentacja API: http://127.0.0.1:8000/docs
+
+Serwer działa w jednym procesie (bez opcji `--workers`). Dane są w pamięci: znikają po restarcie serwera i po automatycznym przeładowaniu (`--reload`) przy zmianie kodu, a numeracja zgłoszeń zaczyna się wtedy znowu od 1.
+
+Frontend woła API tylko przez `frontend/api.js`. Dopóki `USE_MOCK` ma wartość `true`, działa atrapa z przykładami z `docs/api.md`, bez adresów API.
 
 Kontrola kodu lokalnie (to samo sprawdza kontrola przy Pull Requeście):
 
