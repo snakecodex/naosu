@@ -1,8 +1,8 @@
 // Wywołania API Naosu w jednym miejscu. Kontrakt: docs/api.md.
 //
-// USE_MOCK = true: atrapa w przeglądarce z danymi z przykładów kontraktu, bez adresów API.
-// Po scaleniu SF-04 do SF-06 zmieniamy na false i te same funkcje wołają serwer.
-export const USE_MOCK = true;
+// USE_MOCK = false: funkcje wołają serwer (adresy 1 do 5 są od SF-06).
+// USE_MOCK = true: atrapa w przeglądarce z danymi z przykładów kontraktu, bez serwera.
+export const USE_MOCK = false;
 
 // Polskie etykiety kodów z kontraktu (słowniki).
 export const LABELS = {

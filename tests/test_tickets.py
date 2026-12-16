@@ -123,3 +123,133 @@ def test_suggest_missing_ticket_returns_404(client):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Nie ma takiego zgłoszenia."}
+
+
+def suggested_ticket(client, ticket_body):
+    client.post("/tickets", json=ticket_body)
+    return client.post("/tickets/1/suggest").json()
+
+
+def test_approve_copies_the_suggestion(client, ticket_body):
+    suggestion = suggested_ticket(client, ticket_body)["suggestion"]
+
+    response = client.post("/tickets/1/decision", json={"decision": "approve"})
+
+    assert response.status_code == 200
+    ticket = response.json()
+    assert ticket["status"] == "classified"
+    assert ticket["suggestion"] == suggestion
+    classification = dict(ticket["classification"])
+    decided_at = classification.pop("decided_at")
+    assert classification == {**suggestion, "decision": "approve"}
+    assert ISO_UTC.match(decided_at)
+
+
+def test_correct_keeps_the_original_suggestion(client, ticket_body):
+    suggested_ticket(client, ticket_body)
+
+    response = client.post(
+        "/tickets/1/decision",
+        json={"decision": "correct", "category": "plumbing", "priority": "high"},
+    )
+
+    ticket = response.json()
+    assert response.status_code == 200
+    assert ticket["suggestion"]["priority"] == "medium"
+    assert ticket["classification"]["priority"] == "high"
+    assert ticket["classification"]["decision"] == "correct"
+
+
+def test_approve_with_extra_field_returns_422(client, ticket_body):
+    suggested_ticket(client, ticket_body)
+
+    response = client.post(
+        "/tickets/1/decision", json={"decision": "approve", "priority": "high"}
+    )
+
+    assert response.status_code == 422
+
+
+def test_correct_without_priority_returns_422(client, ticket_body):
+    suggested_ticket(client, ticket_body)
+
+    response = client.post(
+        "/tickets/1/decision", json={"decision": "correct", "category": "plumbing"}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "priority"
+
+
+def test_correct_with_suggested_action_returns_422(client, ticket_body):
+    suggested_ticket(client, ticket_body)
+
+    response = client.post(
+        "/tickets/1/decision",
+        json={
+            "decision": "correct",
+            "category": "plumbing",
+            "priority": "high",
+            "suggested_action": "Wymień uszczelkę.",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_decision_on_new_ticket_returns_409(client, ticket_body):
+    client.post("/tickets", json=ticket_body)
+
+    response = client.post("/tickets/1/decision", json={"decision": "approve"})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Najpierw poproś AI o propozycję."}
+
+
+def test_second_decision_returns_409(client, ticket_body):
+    suggested_ticket(client, ticket_body)
+    client.post("/tickets/1/decision", json={"decision": "approve"})
+
+    response = client.post("/tickets/1/decision", json={"decision": "approve"})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Decyzja w tym zgłoszeniu już zapadła."}
+
+
+def test_suggest_after_decision_returns_409(client, ticket_body):
+    suggested_ticket(client, ticket_body)
+    client.post("/tickets/1/decision", json={"decision": "approve"})
+
+    response = client.post("/tickets/1/suggest")
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Decyzja w tym zgłoszeniu już zapadła."}
+
+
+def test_decision_on_missing_ticket_returns_404(client):
+    response = client.post("/tickets/5/decision", json={"decision": "approve"})
+
+    assert response.status_code == 404
+
+
+def test_full_flow_on_two_tickets(client, ticket_body):
+    client.post("/tickets", json=ticket_body)
+    client.post(
+        "/tickets",
+        json={
+            "title": "Brak prądu",
+            "description": "Nie działa gniazdko.",
+            "location": "Pokój 12",
+        },
+    )
+    for ticket_id in (1, 2):
+        client.post(f"/tickets/{ticket_id}/suggest")
+    client.post("/tickets/1/decision", json={"decision": "approve"})
+    client.post(
+        "/tickets/2/decision",
+        json={"decision": "correct", "category": "electrical", "priority": "medium"},
+    )
+
+    tickets = client.get("/tickets?status=classified").json()
+
+    assert [ticket["id"] for ticket in tickets] == [2, 1]
