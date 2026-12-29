@@ -1,8 +1,13 @@
-import pytest
-from fastapi.testclient import TestClient
+import os
 
-from app.main import app
-from app.store import store
+# Tests use a database in memory and never touch the local naosu.db file.
+os.environ["NAOSU_DB_URL"] = "sqlite://"
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
+from app.store import store  # noqa: E402
 
 
 @pytest.fixture

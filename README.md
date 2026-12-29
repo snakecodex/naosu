@@ -11,7 +11,7 @@ Naosu to system zgłaszania usterek dla fikcyjnego hotelu. To projekt studencki.
 ## Stos
 
 - Backend: Python 3.12 i FastAPI
-- Dane: na razie w pamięci, później SQLite
+- Dane: SQLite przez SQLAlchemy
 - Model: atrapa, później Ollama z Bielikiem
 - Frontend: czysty HTML, CSS i JavaScript
 
@@ -21,6 +21,7 @@ Naosu to system zgłaszania usterek dla fikcyjnego hotelu. To projekt studencki.
 app/
   main.py        aplikacja FastAPI i adresy API
   schemas.py     modele danych (Pydantic)
+  store.py       zapis zgłoszeń w bazie SQLite
   mock_llm.py    atrapa modelu językowego
 tests/           testy pytest
 frontend/        pliki frontendu
@@ -44,7 +45,7 @@ Aplikacja (frontend i API pod jednym adresem): http://127.0.0.1:8000/
 
 Interaktywna dokumentacja API: http://127.0.0.1:8000/docs
 
-Serwer działa w jednym procesie (bez opcji `--workers`). Dane są w pamięci: znikają po restarcie serwera i po automatycznym przeładowaniu (`--reload`) przy zmianie kodu, a numeracja zgłoszeń zaczyna się wtedy znowu od 1.
+Serwer działa w jednym procesie (bez opcji `--workers`). Zgłoszenia są w pliku `naosu.db` w folderze, z którego uruchomiono serwer, i zostają po restarcie. Plik jest pominięty przez `.gitignore`. Inne miejsce ustawia zmienna `NAOSU_DB_URL`, np. `sqlite:////tmp/proba.db`. Żeby zacząć od zera, zatrzymaj serwer i usuń plik.
 
 Frontend woła API tylko przez `frontend/api.js`. Przy `USE_MOCK = true` działa atrapa z przykładami z `docs/api.md`, bez serwera; domyślnie jest `false`.
 

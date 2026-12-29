@@ -9,7 +9,7 @@ Po uruchomieniu serwera aplikacja jest pod adresem http://127.0.0.1:8000/, a int
 - Dane w formacie JSON, kodowanie UTF-8.
 - Czas w formacie ISO 8601 w UTC, np. `2026-12-05T10:15:00Z`.
 - Backend serwuje pliki z folderu `frontend/` pod adresem `/`. Frontend i API mają ten sam adres, więc CORS nie jest potrzebny. We frontendzie używamy ścieżek względnych, np. `fetch("/tickets")`.
-- Dane są w pamięci serwera. Po restarcie, także po automatycznym przeładowaniu przy zmianie kodu, zgłoszenia znikają, a numeracja zaczyna się od 1. Serwer działa w jednym procesie.
+- Zgłoszenia są w bazie SQLite i zostają po restarcie serwera (od Sprintu 2). Serwer działa w jednym procesie.
 - Zmiany statusu są niepodzielne: z dwóch równoczesnych żądań zmieniających ten sam status jedno dostaje odpowiedź 200, a drugie 409.
 - Pola spoza kontraktu w body żądania dają błąd 422.
 
