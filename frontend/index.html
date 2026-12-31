@@ -1,30 +1,405 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Naosu</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header>
-    <h1>Naosu</h1>
-    <p>Zgłaszanie usterek w hotelu</p>
-  </header>
-  <main>
-    <section id="ticket-form" aria-labelledby="ticket-form-title">
-      <h2 id="ticket-form-title">Nowe zgłoszenie</h2>
-      <!-- SF-08: formularz zgłoszenia z komunikatami błędów -->
-    </section>
-    <section id="ticket-list" aria-labelledby="ticket-list-title">
-      <h2 id="ticket-list-title">Zgłoszenia</h2>
-      <!-- SF-09: lista zgłoszeń z filtrem statusu -->
-    </section>
-    <section id="ticket-decision" aria-labelledby="ticket-decision-title">
-      <h2 id="ticket-decision-title">Decyzja</h2>
-      <!-- SF-10: propozycja AI, Zatwierdź i Popraw -->
-    </section>
-  </main>
-  <script type="module" src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="NAOSU – prototyp systemu zarządzania usterkami i procesami utrzymania nieruchomości z modułem rekomendacji AI."
+    />
+
+    <title>Naosu</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+
+  <body>
+    <!-- NAGŁÓWEK -->
+    <header class="header">
+      <a href="index.html" class="logo" aria-label="NAOSU – strona główna">
+        NAOSU<span aria-hidden="true">.</span>
+      </a>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-button"
+          aria-label="Przełącz motyw kolorystyczny"
+        >
+          <span aria-hidden="true">☼</span>
+          <span>Tryb jasny</span>
+        </button>
+
+        <a href="login.html" class="login-button">
+          Panel administratora <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- SEKCJA WPROWADZAJĄCA -->
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-content">
+          <h1 id="page-title">
+            Centrum<br />
+            <span>zgłoszeń.</span>
+          </h1>
+        </div>
+      </section>
+
+      <!-- 01 / FORMULARZ ZGŁOSZENIOWY -->
+      <section class="form-section" aria-labelledby="form-heading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">01 / NOWE ZGŁOSZENIE</span>
+            <h2 id="form-heading">Zgłoś usterkę</h2>
+            <p>
+              Opisz problem jak najdokładniej. Wstępna kategoria i pilność
+              zostaną zweryfikowane przez moduł analizy NAOSU.
+            </p>
+          </div>
+        </div>
+
+        <form id="report-form">
+          <!-- RODZAJ UŻYTKOWNIKA -->
+          <div
+            class="form-group"
+            role="radiogroup"
+            aria-labelledby="user-type-label"
+          >
+            <label id="user-type-label">Kim jesteś?</label>
+
+            <div class="user-type-options">
+              <label class="user-type-option active">
+                <input type="radio" name="user-type" value="guest" checked />
+                <span class="option-icon" aria-hidden="true">♙</span>
+                <span>
+                  <strong>Gość</strong>
+                  <small>Zgłaszam usterkę jako gość obiektu</small>
+                </span>
+              </label>
+
+              <label class="user-type-option">
+                <input type="radio" name="user-type" value="employee" />
+                <span class="option-icon" aria-hidden="true">♙</span>
+                <span>
+                  <strong>Pracownik</strong>
+                  <small>Zgłaszam usterkę jako personel</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- IDENTYFIKATOR PRACOWNIKA (pokazywany warunkowo w JS) -->
+          <div class="form-group" id="employee-id-group" hidden>
+            <label for="employee-id">Identyfikator pracownika</label>
+            <input
+              type="text"
+              id="employee-id"
+              name="employee-id"
+              placeholder="Np. EMP-104"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-grid">
+            <!-- TYTUŁ -->
+            <div class="form-group">
+              <label for="title">Tytuł zgłoszenia</label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Np. Awaria klimatyzacji"
+                maxlength="120"
+                required
+              />
+            </div>
+
+            <!-- LOKALIZACJA (docelowo lista pobierana z API obiektów/pomieszczeń) -->
+            <div class="form-group">
+              <label for="location">Lokalizacja</label>
+              <input
+                type="text"
+                id="location"
+                name="location"
+                placeholder="Np. Budynek A, pokój 204"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <!-- WSTĘPNA KATEGORIA -->
+            <div class="form-group">
+              <label for="category">Wstępna kategoria usterki</label>
+              <select id="category" name="category" required>
+                <option value="">Wybierz kategorię</option>
+                <option value="Elektryka">Elektryka</option>
+                <option value="Hydraulika">Hydraulika</option>
+                <option value="Ogrzewanie / klimatyzacja">
+                  Ogrzewanie / klimatyzacja
+                </option>
+                <option value="Wyposażenie">Wyposażenie</option>
+                <option value="Infrastruktura">Infrastruktura</option>
+                <option value="Czystość">Czystość</option>
+                <option value="Inne">Inne</option>
+              </select>
+            </div>
+
+            <!-- WSTĘPNA PILNOŚĆ -->
+            <div class="form-group">
+              <label for="priority">Deklarowana pilność</label>
+              <select id="priority" name="priority" required>
+                <option value="">Wybierz pilność</option>
+                <option value="low">Niska</option>
+                <option value="medium">Średnia</option>
+                <option value="high">Wysoka</option>
+                <option value="critical">Krytyczna</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- OPIS -->
+          <div class="form-group">
+            <label for="description">Opis usterki</label>
+            <textarea
+              id="description"
+              name="description"
+              rows="4"
+              placeholder="Opisz objawy, np. od kiedy występuje problem lub jaki kod błędu wyświetla urządzenie..."
+              required
+            ></textarea>
+          </div>
+
+          <!-- OSOBA ZGŁASZAJĄCA -->
+          <div class="form-group">
+            <label for="reporter">Osoba zgłaszająca</label>
+            <input
+              type="text"
+              id="reporter"
+              name="reporter"
+              placeholder="Imię i nazwisko"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <!-- ZAŁĄCZNIK (ZDJĘCIE) -->
+          <div class="form-group">
+            <label for="photo">
+              Zdjęcie usterki
+              <span class="optional">(opcjonalnie)</span>
+            </label>
+
+            <label class="file-upload" for="photo">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <span>
+                <strong>Dodaj zdjęcie</strong>
+                <small id="file-name">PNG, JPG lub WEBP (maks. 5 MB)</small>
+              </span>
+            </label>
+
+            <input
+              type="file"
+              id="photo"
+              name="photo"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+            />
+          </div>
+
+          <!-- WYSYŁANIE FORMULARZA -->
+          <div class="form-footer">
+            <p>
+              <span aria-hidden="true">✳</span> Zgłoszenie trafi do rejestru
+              NAOSU i zostanie przeanalizowane przez administratora.
+            </p>
+
+            <button type="submit" class="submit-button">
+              Wyślij zgłoszenie
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 02 / REJESTR ZGŁOSZEŃ (Widok prototypowy — docelowo wydzielony do panelu administratora) -->
+      <section class="reports-section" aria-labelledby="reports-heading">
+        <div class="section-heading reports-heading">
+          <div>
+            <span class="eyebrow"
+              >02 / REJESTR ZGŁOSZEŃ (PODGLĄD PROTOTYPU)</span
+            >
+            <h2 id="reports-heading">Lista zgłoszeń</h2>
+            <p>
+              Podgląd zgłoszonych usterek w środowisku testowym. W wersji
+              docelowej widok dostępny wyłącznie po zalogowaniu administratora.
+            </p>
+          </div>
+
+          <div class="reports-actions">
+            <button
+              type="button"
+              id="clear-reports"
+              class="clear-reports-button"
+              title="Usuwa lokalne dane testowe z przeglądarki"
+            >
+              <span aria-hidden="true">⌫</span> Wyczyść dane testowe
+            </button>
+
+            <div class="reports-counter" aria-live="polite">
+              <span id="reports-count">0</span>
+              <small>zgłoszeń</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- KAFELKI STATYSTYK -->
+        <div class="stats-grid" aria-label="Podsumowanie zgłoszeń">
+          <div class="stat-card">
+            <span class="stat-label">Wszystkie</span>
+            <strong id="stat-all">0</strong>
+            <small>Łączna liczba zgłoszeń</small>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Nowe</span>
+            <strong id="stat-new">0</strong>
+            <small>Oczekujące na analizę</small>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">W trakcie</span>
+            <strong id="stat-progress">0</strong>
+            <small>Aktualnie realizowane</small>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Zakończone</span>
+            <strong id="stat-done">0</strong>
+            <small>Rozwiązane usterki</small>
+          </div>
+        </div>
+
+        <!-- PASEK FILTROWANIA -->
+        <div
+          class="table-toolbar"
+          role="search"
+          aria-label="Filtrowanie zgłoszeń"
+        >
+          <div class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Szukaj po tytule, lokalizacji lub zgłaszającym..."
+              aria-label="Szukaj zgłoszenia"
+            />
+          </div>
+
+          <select id="status-filter" aria-label="Filtruj według statusu">
+            <option value="all">Wszystkie statusy</option>
+            <option value="new">Nowe</option>
+            <option value="progress">W trakcie</option>
+            <option value="waiting">Oczekujące</option>
+            <option value="done">Zakończone</option>
+          </select>
+
+          <select id="priority-filter" aria-label="Filtruj według pilności">
+            <option value="all">Wszystkie priorytety</option>
+            <option value="low">Niska</option>
+            <option value="medium">Średnia</option>
+            <option value="high">Wysoka</option>
+            <option value="critical">Krytyczna</option>
+          </select>
+        </div>
+
+        <!-- TABELA ZGŁOSZEŃ -->
+        <div class="table-wrapper">
+          <table class="reports-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Zgłoszenie</th>
+                <th scope="col">Lokalizacja</th>
+                <th scope="col">Zgłaszający</th>
+                <th scope="col">Data</th>
+                <th scope="col">Pilność</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Akcje</span></th>
+              </tr>
+            </thead>
+
+            <tbody id="reports-list"></tbody>
+          </table>
+
+          <div id="empty-state" class="empty-state" aria-live="polite">
+            <span aria-hidden="true">▤</span>
+            <h3>Brak zgłoszeń</h3>
+            <p>W tej chwili nie ma żadnych zgłoszeń spełniających kryteria.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL SZCZEGÓŁÓW ZGŁOSZENIA -->
+    <div
+      class="modal-overlay"
+      id="details-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">SZCZEGÓŁY ZGŁOSZENIA</span>
+            <h2 id="modal-title">Zgłoszenie</h2>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            id="modal-close"
+            aria-label="Zamknij okno szczegółów"
+          >
+            ×
+          </button>
+        </div>
+
+        <div id="modal-content"></div>
+
+        <!-- SEKCJA REKOMENDACJI AI (aktywowana po integracji z backendem/Bielik w Sprincie 7) -->
+        <div id="modal-ai-section" class="modal-ai-section" hidden>
+          <span class="eyebrow">REKOMENDACJA AI (BIELIK + RAG)</span>
+          <p id="modal-ai-summary">
+            Moduł analizy AI nie jest jeszcze podłączony w wersji statycznej
+            prototypu.
+          </p>
+        </div>
+
+        <div class="modal-actions">
+          <label for="modal-status">Zmień status</label>
+
+          <select id="modal-status">
+            <option value="new">Nowe</option>
+            <option value="progress">W trakcie</option>
+            <option value="waiting">Oczekujące</option>
+            <option value="done">Zakończone</option>
+          </select>
+
+          <button type="button" id="save-status" class="submit-button">
+            Zapisz zmiany <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOPKA -->
+    <footer class="footer">
+      <p>© 2026–2027 NAOSU – Projekt wdrożeniowy</p>
+    </footer>
+  </body>
 </html>
