@@ -2,8 +2,8 @@ import threading
 
 import pytest
 
-from app.schemas import Status
-from app.store import TicketNotFoundError, TicketStore
+from app.schemas import Classification, Decision, Status, Suggestion
+from app.store import TicketNotFoundError, TicketStore, utc_now
 
 
 class StatusChangedError(Exception):
@@ -65,3 +65,36 @@ def test_returned_ticket_is_a_copy():
 def test_missing_ticket_raises():
     with pytest.raises(TicketNotFoundError):
         TicketStore().get(1)
+
+
+def test_huge_id_is_missing_not_an_error():
+    with pytest.raises(TicketNotFoundError):
+        TicketStore().get(2**70)
+
+
+def test_tickets_survive_a_restart(tmp_path):
+    url = f"sqlite:///{tmp_path / 'naosu.db'}"
+
+    def classify(ticket):
+        ticket.suggestion = Suggestion(category="plumbing", priority="medium")
+        ticket.classification = Classification(
+            category="plumbing",
+            priority="high",
+            decision=Decision.CORRECT,
+            decided_at=utc_now(),
+        )
+        ticket.status = Status.CLASSIFIED
+        return ticket
+
+    before = TicketStore(url)
+    before.add("Cieknie kran", "W łazience kapie woda z kranu.", "Pokój 204")
+    saved = before.update(1, classify)
+    before.close()
+
+    after = TicketStore(url)
+
+    assert after.get(1) == saved
+    assert after.get(1).created_at.tzinfo is not None
+    assert after.add("Iskrzy gniazdko", "Opis", "Pokój 112").id == 2
+    assert [ticket.id for ticket in after.list(Status.CLASSIFIED)] == [1]
+    after.close()
